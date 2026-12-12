@@ -1,0 +1,18 @@
+import puppeteer from 'puppeteer-core'
+const b = await puppeteer.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: 'new', args: ['--use-angle=metal', '--enable-gpu'] })
+const p = await b.newPage(); await p.setViewport({ width: 1400, height: 920 })
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+await p.goto('http://localhost:5860/', { waitUntil: 'networkidle0' }); await p.evaluate(() => sessionStorage.clear()); await p.reload({ waitUntil: 'networkidle0' }); await sleep(1500)
+await p.evaluate(() => window.scrollTo(0, document.getElementById('try').offsetTop)); await sleep(2500)
+const out = {}
+out.emptyPrompt = await p.evaluate(() => document.querySelector('.sp-prompt')?.textContent.trim())
+await p.evaluate(() => window.__seatscope.select('19E')); await sleep(300)
+await p.evaluate(() => [...document.querySelectorAll('.tb .seg button')].find((x) => x.textContent.includes('2D')).click()); await sleep(500)
+out.selectedIn2DAfter3D = await p.evaluate(() => document.querySelector('.seat2d[aria-pressed="true"]')?.getAttribute('aria-label'))
+await p.click('.seat2d[aria-label^="Seat 4B,"]'); await sleep(300)
+out.panelAfter2DClick = await p.evaluate(() => document.querySelector('.sp-id')?.textContent)
+await p.evaluate(() => [...document.querySelectorAll('.tb .seg button')].find((x) => x.textContent.includes('3D')).click()); await sleep(800)
+out.stateIn3D = await p.evaluate(() => window.__seatscope.state().selectedId)
+await p.click('.hop-seat[aria-label="Seat 4F"]'); await sleep(300)
+out.rowShortcut = await p.evaluate(() => window.__seatscope.state().selectedId)
+console.log(JSON.stringify(out, null, 1)); await b.close()
